@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Дашборд - Руководство по графикам</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #f94144;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--success);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 4px;
+            max-width: 700px;
+        }
+
+        .last-updated {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 2rem;
+            background-color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background-color: var(--gray-light);
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            color: var(--dark);
+        }
+
+        .tab:hover {
+            background-color: var(--primary-light);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+        }
+
+        .section-intro {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        /* Table Styles */
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .metrics-table thead {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .metrics-table th {
+            padding: 16px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .metrics-table tbody tr {
+            border-bottom: 1px solid var(--gray-light);
+            transition: var(--transition);
+        }
+
+        .metrics-table tbody tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .metrics-table td {
+            padding: 18px 15px;
+            vertical-align: top;
+        }
+
+        .metric-name {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .metric-description {
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .metric-explanation {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .highlight {
+            background-color: rgba(76, 201, 240, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .highlight-success {
+            color: #2a9d8f;
+            background-color: rgba(42, 157, 143, 0.1);
+        }
+
+        .highlight-warning {
+            color: var(--warning);
+            background-color: rgba(248, 150, 30, 0.1);
+        }
+
+        .highlight-danger {
+            color: var(--danger);
+            background-color: rgba(249, 65, 68, 0.1);
+        }
+
+        .link-ref {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 3px;
+            transition: var(--transition);
+        }
+
+        .link-ref:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        /* Code styling */
+        .code {
+            font-family: 'Courier New', monospace;
+            background-color: var(--dark);
+            color: var(--light);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        /* Status colors */
+        .status-success {
+            color: #2a9d8f;
+        }
+
+        .status-warning {
+            color: var(--warning);
+        }
+
+        .status-danger {
+            color: var(--danger);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .nav-tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 5px;
+            }
+            
+            .metrics-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .metrics-table th, 
+            .metrics-table td {
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <div>
+                        <h1>API Дашборд</h1>
+                        <p class="subtitle">Руководство по мониторингу и анализу графиков трафика, времени ответа и ошибок для вашего API</p>
+                        <div class="last-updated">
+                            <i class="far fa-calendar-alt"></i> Последнее обновление: 14 января 2026 г.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="nav-tabs">
+            <button class="tab active" data-target="traffic">
+                <i class="fas fa-traffic-light"></i> Графики трафика
+            </button>
+            <button class="tab" data-target="latency">
+                <i class="fas fa-tachometer-alt"></i> Время ответа
+            </button>
+            <button class="tab" data-target="errors">
+                <i class="fas fa-exclamation-triangle"></i> Ошибки и статусы
+            </button>
+            <button class="tab" data-target="all">
+                <i class="fas fa-list-alt"></i> Все разделы
+            </button>
+        </nav>
+
+        <!-- Traffic Section -->
+        <section id="traffic" class="content-section active">
+            <h2 class="section-title">
+                <i class="fas fa-traffic-light"></i> 1. Графики трафика и объёма запросов
+            </h2>
+            <p class="section-intro">
+                Эти графики показывают, насколько активно используется ваш API. Они помогают отслеживать нагрузку и понимать паттерны использования.
+            </p>
+
+            <table class="metrics-table">
+                <thead>
+                    <tr>
+                        <th width="20%">График на дашборде</th>
+                        <th width="35%">Что показывает</th>
+                        <th width="45%">Что это значит</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="metric-name">Запросы в секунду (RPS)</td>
+                        <td>
+                            <p class="metric-description">Мгновенную интенсивность нагрузки (request rate). Показывает, сколько запросов приходит к вашему приложению каждую секунду.</p>
+                            <p class="metric-explanation"><a href="https://lightboxapi.ru/blog/api-load-testing-tools-comparison" target="_blank" class="link-ref">[4]</a> <a href="https://grafana.com/blog/how-to-generate-a-constant-request-rate-in-grafana-k6-with-the-new-scenarios-api/" target="_blank" class="link-ref">[10]</a></p>
+                        </td>
+                        <td>
+                            <p><span class="highlight">Рост линии</span>: увеличение нагрузки на API.</p>
+                            <p><span class="highlight">Пики и спады</span> показывают типичные паттерны использования вашего приложения.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">Всего запросов (за 1 час)</td>
+                        <td>
+                            <p class="metric-description">Общее количество запросов за последний час. Это кумулятивный показатель, а не мгновенный.</p>
+                            <p class="metric-explanation"><a href="https://grafana.com/docs/k6/latest/using-k6/metrics/" target="_blank" class="link-ref">[5]</a></p>
+                        </td>
+                        <td>
+                            <p>Позволяет оценить общий объём трафика за определённый период времени.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">Распределение по методам HTTP</td>
+                        <td>
+                            <p class="metric-description">Какие HTTP-методы (GET, POST и т.д.) использовались для отправки запросов.</p>
+                        </td>
+                        <td>
+                            <p>Помогает понять, какие операции на API самые популярные (например, чтение данных или их создание).</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">Топ-3 самых популярных эндпоинтов</td>
+                        <td>
+                            <p class="metric-description">Какие конкретные URL (<span class="code">/api/users</span>, <span class="code">/api/products</span>) получили наибольшее количество запросов.</p>
+                        </td>
+                        <td>
+                            <p>Показывает, на какие части вашего приложения приходится основная нагрузка.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Latency Section -->
+        <section id="latency" class="content-section">
+            <h2 class="section-title">
+                <i class="fas fa-tachometer-alt"></i> 2. Графики времени ответа (Latency)
+            </h2>
+            <p class="section-intro">
+                Самые важные графики для оценки <span class="highlight">производительности</span> и восприятия пользователей. Они показывают, насколько быстро ваш API обрабатывает запросы <a href="https://lightboxapi.ru/blog/api-load-testing-tools-comparison" target="_blank" class="link-ref">[4]</a>.
+            </p>
+
+            <table class="metrics-table">
+                <thead>
+                    <tr>
+                        <th width="20%">График на дашборде</th>
+                        <th width="35%">Что показывает</th>
+                        <th width="45%">Что это значит</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="metric-name">Среднее время ответа (секунды)</td>
+                        <td>
+                            <p class="metric-description">Среднее арифметическое время, за которое обрабатывались все запросы.</p>
+                        </td>
+                        <td>
+                            <p>Общая тенденция, но может маскировать единичные очень медленные запросы.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">Процентили времени ответа (p50, p95, p99)</td>
+                        <td>
+                            <p class="metric-description">Время, за которое был обработан определённый <span class="highlight">процент</span> запросов.</p>
+                            <p class="metric-explanation"><a href="https://lightboxapi.ru/blog/api-load-testing-tools-comparison" target="_blank" class="link-ref">[4]</a></p>
+                        </td>
+                        <td>
+                            <p><span class="highlight">p50 (медиана)</span>: время, ниже которого выполнены 50% запросов.</p>
+                            <p><span class="highlight">p95/p99</span>: показывает худшие случаи (5%/1% самых медленных запросов). Рост p99 при стабильном p50 — сигнал о локальных проблемах.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">Гистограмма времени ответа (Heatmap)</td>
+                        <td>
+                            <p class="metric-description">Распределение времени ответа по "корзинам" (buckets) за разные моменты времени.</p>
+                            <p class="metric-explanation"><a href="https://grafana.com/docs/grafana/latest/fundamentals/intro-histograms/" target="_blank" class="link-ref">[3]</a></p>
+                        </td>
+                        <td>
+                            <p>Визуализирует, как меняется не только среднее время, но и весь спектр значений. Позволяет увидеть "хвост" медленных запросов и его динамику.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">Топ-5 самых медленных эндпоинтов (p95)</td>
+                        <td>
+                            <p class="metric-description">Самые проблемные с точки зрения производительности URL-адреса (с наибольшим значением p95).</p>
+                        </td>
+                        <td>
+                            <p>Прямо указывает на узкие места, которые нужно оптимизировать в первую очередь.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">Среднее время ответа за час</td>
+                        <td>
+                            <p class="metric-description">Долгосрочный тренд производительности, сглаженный за час.</p>
+                        </td>
+                        <td>
+                            <p>Позволяет оценить, не происходит ли постепенной деградации скорости работы API в течение дня.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Errors Section -->
+        <section id="errors" class="content-section">
+            <h2 class="section-title">
+                <i class="fas fa-exclamation-triangle"></i> 3. Графики ошибок и статусов
+            </h2>
+            <p class="section-intro">
+                Показывают <span class="highlight">стабильность</span> и <span class="highlight">доступность</span> вашего API <a href="https://grafana.com/docs/k6/latest/using-k6/metrics/" target="_blank" class="link-ref">[5]</a>.
+            </p>
+
+            <table class="metrics-table">
+                <thead>
+                    <tr>
+                        <th width="20%">График на дашборде</th>
+                        <th width="35%">Что показывает</th>
+                        <th width="45%">Что это значит</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="metric-name">Коды ответов HTTP</td>
+                        <td>
+                            <p class="metric-description">Распределение HTTP-статусов ответов (2xx, 3xx, 4xx, 5xx) во времени.</p>
+                        </td>
+                        <td>
+                            <p><span class="highlight-success">2xx (зелёный)</span>: успешные запросы.</p>
+                            <p><span class="highlight-warning">4xx</span>/<span class="highlight-danger">5xx (жёлтый/красный)</span>: ошибки клиента или сервера. Всплеск 5xx — явный признак серьёзной проблемы <a href="https://grafana.com/docs/k6/latest/javascript-api/error-codes/" target="_blank" class="link-ref">[1]</a> <a href="https://grafana.com/docs/k6/latest/using-k6/metrics/" target="_blank" class="link-ref">[5]</a>.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">4xx Ошибки (клиентские)</td>
+                        <td>
+                            <p class="metric-description">Процент запросов, которые завершились с ошибками типа "404 Not Found" или "400 Bad Request".</p>
+                        </td>
+                        <td>
+                            <p>Обычно указывает на проблемы на стороне клиента (неправильный запрос), но также может сигнализировать о сбоях в маршрутизации.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="metric-name">5xx Ошибки (серверные)</td>
+                        <td>
+                            <p class="metric-description">Процент запросов, которые завершились с ошибками сервера (например, "500 Internal Server Error").</p>
+                        </td>
+                        <td>
+                            <p><span class="highlight-danger">Критический показатель</span>. Всплеск означает, что ваш сервер или база данных не справляются с нагрузкой или в коде есть ошибка <a href="https://grafana.com/docs/k6/latest/javascript-api/error-codes/" target="_blank" class="link-ref">[1]</a> <a href="https://grafana.com/docs/k6/latest/using-k6/metrics/" target="_blank" class="link-ref">[5]</a>.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- All Sections Combined -->
+        <section id="all" class="content-section">
+            <h2 class="section-title">
+                <i class="fas fa-list-alt"></i> Полное руководство по дашборду API
+            </h2>
+            <p class="section-intro">
+                Это полный обзор всех разделов дашборда для мониторинга вашего API. Используйте вкладки выше для навигации по конкретным разделам.
+            </p>
+            
+            <div style="display: flex; flex-direction: column; gap: 2rem; margin-top: 2rem;">
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-traffic-light"></i> 1. Графики трафика и объёма запросов
+                    </h3>
+                    <p>Эти графики показывают, насколько активно используется ваш API.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--gray);">
+                        <li><strong>Запросы в секунду (RPS)</strong> - мгновенная интенсивность нагрузки</li>
+                        <li><strong>Всего запросов (за 1 час)</strong> - общий объём трафика</li>
+                        <li><strong>Распределение по методам HTTP</strong> - популярные операции</li>
+                        <li><strong>Топ-3 самых популярных эндпоинтов</strong> - наиболее нагруженные части API</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-tachometer-alt"></i> 2. Графики времени ответа (Latency)
+                    </h3>
+                    <p>Самые важные графики для оценки производительности и восприятия пользователей.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--gray);">
+                        <li><strong>Среднее время ответа</strong> - общая тенденция производительности</li>
+                        <li><strong>Процентили времени ответа (p50, p95, p99)</strong> - анализ "хвостов" распределения</li>
+                        <li><strong>Гистограмма времени ответа (Heatmap)</strong> - полный спектр значений</li>
+                        <li><strong>Топ-5 самых медленных эндпоинтов (p95)</strong> - узкие места для оптимизации</li>
+                        <li><strong>Среднее время ответа за час</strong> - долгосрочные тренды</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-exclamation-triangle"></i> 3. Графики ошибок и статусов
+                    </h3>
+                    <p>Показывают стабильность и доступность вашего API.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--gray);">
+                        <li><strong>Коды ответов HTTP</strong> - распределение статусов ответов</li>
+                        <li><strong>4xx Ошибки (клиентские)</strong> - проблемы на стороне клиента</li>
+                        <li><strong>5xx Ошибки (серверные)</strong> - критические проблемы сервера</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="container">
+        <p>API Дашборд - Руководство по мониторингу | Создано для анализа производительности API</p>
+        <p style="margin-top: 8px; font-size: 0.85rem;">Используйте эти метрики для оптимизации производительности и повышения стабильности вашего API</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab');
+            const sections = document.querySelectorAll('.content-section');
+            
+            // Tab switching functionality
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.getAttribute('data-target');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Show target section
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Add hover effects to table rows
+            const tableRows = document.querySelectorAll('.metrics-table tbody tr');
+            tableRows.forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                
+                row.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+            
+            // Open external links in new tab
+            const externalLinks = document.querySelectorAll('a[href^="http"]');
+            externalLinks.forEach(link => {
+                if (!link.hasAttribute('target')) {
+                    link.setAttribute('target', '_blank');
+                    link.setAttribute('rel', 'noopener noreferrer');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
